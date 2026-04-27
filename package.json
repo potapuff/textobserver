@@ -1,0 +1,29 @@
+{
+  "name": "textobserver",
+  "version": "0.1.0",
+  "description": "Desktop Markdown editor for deep reading of scientific texts with AI-powered thesis coverage tracking",
+  "main": "src/main/main.js",
+  "homepage": "./",
+  "type": "module",
+  "scripts": {
+    "start": "npm run build:renderer && electron .",
+    "dev": "npm run build:renderer && electron . --debug",
+    "build:renderer": "esbuild src/renderer/renderer.js --bundle --outfile=src/renderer/renderer.bundle.js --external:electron",
+    "build": "npm run build:renderer && electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.0.0",
+    "esbuild": "^0.19.0"
+  },
+  "dependencies": {
+    "@codemirror/commands": "^6.2.0",
+    "@codemirror/lang-markdown": "^6.0.0",
+    "@codemirror/view": "^6.0.0",
+    "@codemirror/state": "^6.0.0",
+    "@codemirror/search": "^6.0.0",
+    "@codemirror/autocomplete": "^6.0.0",
+    "@codemirror/language": "^6.0.0",
+    "@google/generative-ai": "^0.3.0"
+  }
+}
