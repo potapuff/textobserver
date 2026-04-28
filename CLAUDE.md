@@ -101,10 +101,12 @@ Status values: `covered` (AI found relevant), `uncovered` (AI rejected), `unknow
 - **Persistence:** Reads/writes `.textobserver/coverage.json`
 
 ### overlay.js
-- **Input:** Coverage state + active thesis list  
-- **Output:** CodeMirror decorations (background colors + borders)
-- **Color palette:** 6-color cycle for theses; RGB blending for overlaps
+- **Input:** Coverage state + active thesis list + relevance threshold
+- **Output:** CodeMirror decorations (background colors + borders + indicator dots)
+- **Highlighting logic:** For each segment, collects all relevant theses (score ≥ threshold), sorts by score descending, applies background color of highest-scoring thesis
+- **Multi-thesis indicator:** If multiple theses are relevant, renders colored dots (6-color cycle) at segment end before pilcrow marker
 - **Statuses:** `covered` = solid color, `unknown` = dotted border, `uncovered` = faded
+- **Widgets:** `PilcrowWidget` (¶ marker), `ThesisDotsWidget` (additional-thesis dots)
 
 ### gemini.js
 - **Client:** `@google/generative-ai` SDK (free tier: 15 req/min)
@@ -118,7 +120,7 @@ Status values: `covered` (AI found relevant), `uncovered` (AI rejected), `unknow
 
 ### Build Process
 ```
-esbuild bundles renderer.js + dependencies → renderer.bundle.js (958 KB)
+esbuild bundles renderer.js + dependencies → renderer.bundle.js (970 KB)
 Electron loads preload.js (CommonJS) + index.html → BrowserWindow
 App lifecycle: window creation → file dialog → segment + render → sync on demand
 ```
@@ -150,11 +152,11 @@ App lifecycle: window creation → file dialog → segment + render → sync on 
 - Framework: None currently (TODO). Would mock Gemini API + test coverage logic
 - Example: `test/segmentation.test.js` for sentence splitting edge cases
 
-## Recent Fixes (April 26, 2026)
+## Recent Fixes (April 27, 2026)
 
-- ✅ Preload script converted from ES6 to CommonJS (was breaking with "Cannot use import outside module")
-- ✅ CSP meta tag added to index.html (removed unsafe-eval warning)
-- ✅ Renderer bundle rebuilds cleanly
+- ✅ Overlay sorting: Segment background now uses color of **highest-scoring** relevant thesis (was using first in list)
+- ✅ Multi-thesis indicators: When segment has multiple relevant theses, small colored dots appear at segment end (before pilcrow)
+- ✅ Added `ThesisDotsWidget` class for rendering indicator dots; pilcrow widget moved to `side: 2` for proper ordering
 
 ## Extensibility Points
 

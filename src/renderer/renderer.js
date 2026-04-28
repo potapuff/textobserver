@@ -185,11 +185,68 @@ function initEditor() {
         highlightActiveLineGutter(),
         indentOnInput(),
         markdown(),
+        EditorView.lineWrapping,
         decorationsField,
       ],
     }),
     parent: editorDiv,
   });
+}
+
+// Remove soft line breaks within paragraphs (textwrap unwrapping).
+// Preserves: empty lines, headings, tables (|...), lists, blockquotes, code fences.
+function unwrapParagraphs(text) {
+  const lines = text.split('\n');
+  const result = [];
+  let i = 0;
+  let inCodeBlock = false;
+
+  const isCodeFence = (t) => /^(`{3,}|~{3,})/.test(t);
+  const isSpecial = (t) =>
+    /^#{1,6}\s/.test(t) ||   // headings
+    /^\|/.test(t) ||           // table rows / separator
+    /^[-*+]\s/.test(t) ||      // unordered list
+    /^\d+[.)]\s/.test(t) ||    // ordered list
+    /^>/.test(t) ||             // blockquote
+    /^[-*_]{3,}$/.test(t) ||   // horizontal rule
+    /^={3,}$/.test(t);          // setext underline
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (isCodeFence(trimmed)) {
+      inCodeBlock = !inCodeBlock;
+      result.push(line);
+      i++;
+      continue;
+    }
+
+    if (inCodeBlock || trimmed === '') {
+      result.push(line);
+      i++;
+      continue;
+    }
+
+    if (isSpecial(trimmed)) {
+      result.push(line);
+      i++;
+      continue;
+    }
+
+    // Plain paragraph: collect and join lines
+    const para = [line];
+    i++;
+    while (i < lines.length) {
+      const t = lines[i].trim();
+      if (t === '' || isSpecial(t) || isCodeFence(t)) break;
+      para.push(lines[i]);
+      i++;
+    }
+    result.push(para.map((l) => l.trim()).join(' '));
+  }
+
+  return result.join('\n');
 }
 
 // Load file from disk
@@ -198,7 +255,8 @@ async function loadFile(filePath) {
     currentFilePath = filePath;
     currentDirPath = filePath.substring(0, filePath.lastIndexOf('/'));
 
-    const content = await window.api.readFile(filePath);
+    const raw = await window.api.readFile(filePath);
+    const content = unwrapParagraphs(raw);
     lastSavedContent = content;
 
     editor.setState(EditorState.create({
@@ -208,6 +266,7 @@ async function loadFile(filePath) {
         highlightActiveLineGutter(),
         indentOnInput(),
         markdown(),
+        EditorView.lineWrapping,
         decorationsField,
       ],
     }));

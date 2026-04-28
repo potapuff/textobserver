@@ -16,6 +16,29 @@
     "electron-builder": "^24.0.0",
     "esbuild": "^0.19.0"
   },
+  "build": {
+    "appId": "com.textobserver.app",
+    "productName": "TextObserver",
+    "files": [
+      "src/**/*",
+      "!src/renderer/renderer.js",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true
+    },
+    "mac": {
+      "target": "dmg"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  },
   "dependencies": {
     "@codemirror/commands": "^6.2.0",
     "@codemirror/lang-markdown": "^6.0.0",

@@ -46,7 +46,10 @@ function createWindow() {
   });
 
   mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
-  mainWindow.webContents.openDevTools();
+
+  //if (process.argv.includes('--debug')) {
+  //  mainWindow.webContents.openDevTools();
+  //}
 
   mainWindow.on('closed', () => {
     mainWindow = null;
